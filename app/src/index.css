@@ -260,3 +260,7 @@ mark { background: var(--mark); color: inherit; padding: 0 2px; border-radius: 3
 .key-guide ol { margin: 8px 0; padding-left: 1.4em; line-height: 1.6; }
 .key-guide .row { gap: 8px; }
 .small-btn { display: inline-block; padding: 4px 10px; font-size: 0.85rem; }
+.md .table-wrap { overflow-x: auto; margin: 8px 0; }
+.md table { border-collapse: collapse; font-size: 0.9rem; min-width: 100%; }
+.md th, .md td { border: 1px solid var(--line, #8884); padding: 6px 8px; vertical-align: top; text-align: left; }
+.md th { background: color-mix(in srgb, currentColor 8%, transparent); }

@@ -1,6 +1,6 @@
 # EngTutor 後續待辦
 
-> 最後更新：2026-12-11（週五）。這份清單供週末在家接續開發使用。
+> 最後更新：2026-12-11（週五，已用真實 Gemini／Groq 金鑰實測）。這份清單供週末在家接續開發使用。
 > 專案說明與操作方式見 [README.md](README.md)。
 
 ---
@@ -28,9 +28,9 @@ npm run dev
 | 閱讀：點字查詢、選取片語、段落朗讀 | ✅ 已在瀏覽器實測 |
 | 單字本、FSRS 每日複習（每日新字預設 8 個） | ✅ 已實測 |
 | 字典連結：Cambridge → dictionary.com → Longman → Google，另加 YouGlish | ✅ |
-| AI 單字講解：CEFR 等級、發音教學、搭配詞 | ✅ 只用模擬 AI 測過 |
-| AI 段落精讀：句構、B2–C2 文法、搭配、B1–C2 單字 | ✅ 只用模擬 AI 測過 |
-| AI 帳號彙整：自動輪替、冷卻、每日上限、用量統計 | ✅ 只用模擬 AI 測過 |
+| AI 單字講解：CEFR 等級、發音教學、搭配詞 | ✅ 已用真實 Groq 實測（2026-12-11） |
+| AI 段落精讀：句構、B2–C2 文法、搭配、B1–C2 單字 | ✅ 已用真實 Gemini、Groq 實測 |
+| AI 帳號彙整：自動輪替、冷卻、每日上限、用量統計 | ✅ 已實測：Gemini 503 時自動改由 Groq 回答 |
 | 就地切換 AI（不離開畫面）、換 AI 重新分析 | ✅ 已實測 |
 | 訂閱帳號手動模式（複製提示詞、開啟服務、貼回回覆） | ✅ 可用，但操作體驗不佳 |
 | 雲端模式（Supabase 登入、多人隔離、同步） | ⚠️ 程式已寫好，**尚未實際連 Supabase 測試** |
@@ -40,16 +40,23 @@ npm run dev
 
 ## 待辦（依優先順序）
 
-### 1. 用真實免費 API 金鑰實測【最優先】
-- [ ] 申請 Gemini 金鑰：https://aistudio.google.com/apikey （Google 帳號即可，不需信用卡）
-- [ ] 申請 Groq 金鑰：https://console.groq.com/keys （金鑰只顯示一次，要先存好）
-- [ ] 在「AI 帳號」頁新增兩個帳號，依序按「載入模型清單」→ 選模型 →「測試連線」→ 儲存
-- [ ] 調整順序：Groq 排第一（速度快），Gemini 排第二（額度多）
-- [ ] 實測單字講解：檢查 JSON 能否解析、發音教學和繁體中文的品質
-- [ ] 實測段落精讀：檢查是否照六段結構輸出、字典連結是否正確
-- [ ] 實測自動輪替：手動停用或冷卻第一個帳號，確認會改用第二個
-- [ ] 確認各服務能否從瀏覽器直接呼叫（CORS）：Gemini、Groq、OpenRouter、Mistral、Cerebras、GitHub Models。不行的服務要在 `app/src/lib/ai/providers.ts` 註明或移除
-- [ ] 依各家官方公告更新預設模型名稱與每日上限建議（`providers.ts`）
+### 1. 真實免費 API 實測
+已完成（2026-12-11，Gemini + Groq）：
+- [x] 兩家都能從瀏覽器直接呼叫（CORS 沒問題），金鑰有效
+- [x] 舊預設模型已下架（404）→ 預設改為 Gemini `gemini-flash-latest`、Groq `openai/gpt-oss-120b`；模型下架時錯誤訊息會提示換模型；模型清單會濾掉語音、圖片等非對話模型
+- [x] 修正 Groq 回覆被截斷（輸出上限 4096 → 8192，gpt-oss 推理量調為 low）；被截斷時會在結尾提醒
+- [x] 段落精讀的文法表格可正常顯示（Markdown 新增表格與斜體）
+- [x] 自動輪替：Gemini 回 503 後冷卻，自動改由 Groq 回答
+
+實測觀察：
+- Groq（gpt-oss-120b）：很快（單字約 8 秒、段落約 15 秒），但發音說明偶有錯誤，例如把 idempotency 的重音說錯
+- Gemini（gemini-flash-latest）：內容品質最好（Cambridge 查不到時會改用 dictionary.com），但段落精讀約 50 秒，尖峰時段偶爾 503
+
+待辦：
+- [ ] 考慮「單字講解優先用 Groq、段落精讀優先用 Gemini」：依功能設定不同的輪替順序
+- [ ] 段落精讀改成串流輸出（邊產生邊顯示），減少等待感
+- [ ] 申請並實測 OpenRouter、Cerebras、Mistral、GitHub Models，確認 CORS 和預設模型
+- [ ] 依實際用量填每日上限
 
 ### 2. 雲端模式（Supabase）
 - [ ] 建立 Supabase 專案，在 SQL Editor 執行 `app/supabase/schema.sql`
