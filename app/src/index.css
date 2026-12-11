@@ -264,3 +264,11 @@ mark { background: var(--mark); color: inherit; padding: 0 2px; border-radius: 3
 .md table { border-collapse: collapse; font-size: 0.9rem; min-width: 100%; }
 .md th, .md td { border: 1px solid var(--line, #8884); padding: 6px 8px; vertical-align: top; text-align: left; }
 .md th { background: color-mix(in srgb, currentColor 8%, transparent); }
+.task-prio { margin-top: 10px; padding-top: 10px; border-top: 1px dashed var(--line, #8884); display: grid; gap: 8px; }
+.task-row { display: grid; grid-template-columns: 11em auto 1fr; align-items: center; gap: 8px; }
+.task-row select { width: auto; padding: 4px 8px; font-size: 0.85rem; }
+.task-order { overflow-wrap: anywhere; }
+@media (max-width: 600px) { .task-row { grid-template-columns: 1fr; gap: 2px; } .task-row select { font-size: 16px; } }
+.auto-card { flex-wrap: wrap; }
+.auto-card .ai-pick { flex: 1 1 100%; }
+.auto-card .task-prio { flex: 1 1 100%; }

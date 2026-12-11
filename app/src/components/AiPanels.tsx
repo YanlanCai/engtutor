@@ -122,7 +122,7 @@ export function AiWordPanel({
     }
     setBusy(true)
     try {
-      const r = await ai.run(wordPromptForApi(word, context))
+      const r = await ai.run({ ...wordPromptForApi(word, context), task: 'word' })
       setMeta(r)
       const parsed = parseWordExplanation(r.text)
       if (!parsed) throw new Error(`${r.conn.name} 的回覆格式無法解析，請再試一次或換一個模型。`)
@@ -281,7 +281,7 @@ export function AiReadSheet({
     }
     setBusy(true)
     try {
-      const r = await ai.run(readPrompt(text, title))
+      const r = await ai.run({ ...readPrompt(text, title), task: 'read' })
       setMeta(r)
       setAnswer(r.text)
     } catch (e) {

@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import type { FormEvent } from 'react'
 import { listModels } from '../lib/ai/client'
-import { AUTO, inRotation, isApi, useAi } from '../lib/ai/context'
+import { AUTO, TASK_LIST, TASK_SUGGESTED, TASKS, inRotation, isApi, useAi } from '../lib/ai/context'
 import { PROVIDERS, providerById } from '../lib/ai/providers'
 import type { AiConnection, ProviderDef } from '../lib/ai/providers'
 
@@ -262,6 +262,38 @@ function FreeKeyOverview({ onAdd }: { onAdd: (providerId: string) => void }) {
   )
 }
 
+/** 依功能指定優先帳號：其餘帳號維持清單順序當備援。 */
+function TaskPriority() {
+  const ai = useAi()
+  const pool = ai.connections.filter(inRotation)
+  return (
+    <div className="task-prio">
+      <div className="small"><b>依功能優先</b> <span className="muted">（優先帳號不能用時，照清單順序換下一個）</span></div>
+      {TASKS.map((t) => {
+        const order = ai.orderFor(t.id)
+        return (
+          <label key={t.id} className="task-row small">
+            <span className="task-name">
+              {t.label}
+              <span className="muted">・{t.hint}</span>
+            </span>
+            <select value={ai.taskFirst[t.id] ?? TASK_SUGGESTED} onChange={(e) => ai.setTaskFirst(t.id, e.target.value)}>
+              <option value={TASK_SUGGESTED}>建議（{t.id === 'word' ? '快的優先' : '品質好的優先'}）</option>
+              <option value={TASK_LIST}>照清單順序</option>
+              {pool.map((c) => (
+                <option key={c.id} value={c.id}>
+                  {c.name} 優先
+                </option>
+              ))}
+            </select>
+            <span className="muted task-order">{order.map((c) => c.name).join(' → ')}</span>
+          </label>
+        )
+      })}
+    </div>
+  )
+}
+
 export default function AiAccounts() {
   const ai = useAi()
   const { connections, activeId, setActive, remove, move, usage, availability, clearCooldown } = ai
@@ -325,10 +357,11 @@ export default function AiAccounts() {
                 ⚡ 自動輪替（建議）{activeId === AUTO && <span className="chip">使用中</span>}
               </div>
               <div className="muted small">
-                依下方順序使用第一個可用的 API 帳號；限流、額度用完或服務異常時自動換下一個。目前 {poolReady}/{pool.length} 個可用。
+                依順序使用第一個可用的 API 帳號；限流、額度用完或服務異常時自動換下一個。目前 {poolReady}/{pool.length} 個可用。
               </div>
             </div>
           </label>
+          {pool.length > 1 && <TaskPriority />}
         </div>
       )}
 

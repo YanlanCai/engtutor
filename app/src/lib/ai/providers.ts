@@ -34,11 +34,11 @@ export const PROVIDERS: ProviderDef[] = [
     kind: 'gemini',
     pricing: '免費額度',
     baseUrl: 'https://generativelanguage.googleapis.com/v1beta',
-    defaultModel: 'gemini-flash-latest',
+    defaultModel: 'gemini-3.5-flash',
     keyUrl: 'https://aistudio.google.com/apikey',
     keyHint: 'AIza…',
     needsKey: true,
-    note: '免費額度有每分鐘／每日次數限制；免費方案的資料可能被用於改進模型。預設模型 gemini-flash-latest 會自動指向最新的 Flash，不會因舊版下架而失效。',
+    note: '免費額度有每分鐘／每日次數限制；免費方案的資料可能被用於改進模型。最新的模型尖峰時段常回 503（繁忙），預設用較穩定的 gemini-3.5-flash；日後下架時按「載入模型清單」換新的。',
     steps: [
       '開啟 aistudio.google.com/apikey，用 Google 帳號登入。',
       '第一次進入會要求同意服務條款，勾選後繼續。',

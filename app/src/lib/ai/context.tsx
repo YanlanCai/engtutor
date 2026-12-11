@@ -1,7 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
 import { AiError, chat } from './client'
-import type { ChatRequest, ChatResult } from './client'
+import type { AiTask, ChatRequest, ChatResult } from './client'
 import { providerById } from './providers'
 import type { AiConnection } from './providers'
 
@@ -38,6 +38,35 @@ export interface RunResult extends ChatResult {
 interface Stored {
   connections: AiConnection[]
   activeId: string | null
+  /** 各功能的優先帳號：'' = 建議（依服務特性），'list' = 依清單順序，其他 = 帳號 id。 */
+  taskFirst?: Partial<Record<AiTask, string>>
+}
+
+export const TASKS: { id: AiTask; label: string; hint: string }[] = [
+  { id: 'word', label: '單字講解', hint: '講求速度' },
+  { id: 'read', label: '段落精讀', hint: '講求準確' },
+]
+
+/** 「建議」模式下，各功能偏好的服務順序：查單字重速度，段落精讀重品質。 */
+const TASK_PREFS: Record<AiTask, string[]> = {
+  word: ['groq', 'cerebras', 'gemini', 'openrouter', 'mistral', 'github'],
+  read: ['gemini', 'anthropic', 'openai', 'mistral', 'openrouter', 'github', 'groq', 'cerebras'],
+}
+
+export const TASK_SUGGESTED = ''
+export const TASK_LIST = 'list'
+
+/** 依功能排出輪替順序：優先帳號排第一，其餘維持清單順序。 */
+export function orderForTask(pool: AiConnection[], task: AiTask | undefined, setting: string | undefined): AiConnection[] {
+  if (!task || setting === TASK_LIST) return pool
+  let first: AiConnection | undefined
+  if (setting) first = pool.find((c) => c.id === setting)
+  else
+    for (const pid of TASK_PREFS[task]) {
+      first = pool.find((c) => c.providerId === pid)
+      if (first) break
+    }
+  return first ? [first, ...pool.filter((c) => c !== first)] : pool
 }
 
 interface AiState {
@@ -52,6 +81,10 @@ interface AiState {
   /** 有沒有任何可用的 AI（API 帳號或訂閱帳號）。 */
   hasAny: boolean
   usage: Record<string, Usage>
+  taskFirst: Partial<Record<AiTask, string>>
+  setTaskFirst(task: AiTask, value: string): void
+  /** 某功能在自動輪替下的實際順序（只含 API 帳號）。 */
+  orderFor(task: AiTask): AiConnection[]
   save(c: AiConnection): void
   remove(id: string): void
   setActive(id: string): void
@@ -229,6 +262,13 @@ export function AiProvider({ scope, children }: { scope: string; children: React
     manualActive: activeConn && !isApi(activeConn) ? activeConn : null,
     hasAny: state.connections.length > 0,
     usage,
+    taskFirst: state.taskFirst ?? {},
+    setTaskFirst(task, v) {
+      persist({ ...state, taskFirst: { ...state.taskFirst, [task]: v } })
+    },
+    orderFor(task) {
+      return orderForTask(state.connections.filter(inRotation), task, state.taskFirst?.[task])
+    },
     save(c) {
       const list = state.connections.some((x) => x.id === c.id)
         ? state.connections.map((x) => (x.id === c.id ? c : x))
@@ -236,9 +276,13 @@ export function AiProvider({ scope, children }: { scope: string; children: React
       persist({ ...state, connections: list })
     },
     remove(id) {
+      const taskFirst = Object.fromEntries(
+        Object.entries(state.taskFirst ?? {}).map(([t, v]) => [t, v === id ? TASK_SUGGESTED : v]),
+      )
       persist({
         connections: state.connections.filter((c) => c.id !== id),
         activeId: state.activeId === id ? AUTO : state.activeId,
+        taskFirst,
       })
     },
     setActive(id) {
@@ -261,7 +305,7 @@ export function AiProvider({ scope, children }: { scope: string; children: React
         const r = await attempt(activeConn!, req)
         return { ...r, conn: activeConn!, skipped: [] }
       }
-      const pool = state.connections.filter(inRotation)
+      const pool = orderForTask(state.connections.filter(inRotation), req.task, state.taskFirst?.[req.task ?? 'word'])
       if (!pool.length) throw new AiError('自動輪替中沒有可用的 API 帳號。請到「AI 帳號」新增免費 API 帳號。', 'config')
       const skipped: Attempt[] = []
       for (const c of pool) {

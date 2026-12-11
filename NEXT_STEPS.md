@@ -47,13 +47,14 @@ npm run dev
 - [x] 修正 Groq 回覆被截斷（輸出上限 4096 → 8192，gpt-oss 推理量調為 low）；被截斷時會在結尾提醒
 - [x] 段落精讀的文法表格可正常顯示（Markdown 新增表格與斜體）
 - [x] 自動輪替：Gemini 回 503 後冷卻，自動改由 Groq 回答
+- [x] 分功能輪替：單字講解預設 Groq 優先（快），段落精讀預設 Gemini 優先（準），可在「AI 帳號」頁改；已實測兩個功能各由對應帳號回答
+- [x] Gemini 預設模型改為 `gemini-3.5-flash`：`gemini-flash-latest` 指向的最新模型在尖峰時段常回 503
 
 實測觀察：
 - Groq（gpt-oss-120b）：很快（單字約 8 秒、段落約 15 秒），但發音說明偶有錯誤，例如把 idempotency 的重音說錯
-- Gemini（gemini-flash-latest）：內容品質最好（Cambridge 查不到時會改用 dictionary.com），但段落精讀約 50 秒，尖峰時段偶爾 503
+- Gemini（gemini-3.5-flash）：內容品質最好（Cambridge 查不到時會改用 dictionary.com），但段落精讀約 50 秒，尖峰時段偶爾 503
 
 待辦：
-- [ ] 考慮「單字講解優先用 Groq、段落精讀優先用 Gemini」：依功能設定不同的輪替順序
 - [ ] 段落精讀改成串流輸出（邊產生邊顯示），減少等待感
 - [ ] 申請並實測 OpenRouter、Cerebras、Mistral、GitHub Models，確認 CORS 和預設模型
 - [ ] 依實際用量填每日上限

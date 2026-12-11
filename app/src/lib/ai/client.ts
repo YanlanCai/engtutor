@@ -7,7 +7,11 @@ export interface ChatRequest {
   user: string;
   /** 簡單任務（查單字）用較低的推理強度，回應較快。 */
   light?: boolean;
+  /** 哪個功能發出的請求；自動輪替會依功能決定優先帳號。 */
+  task?: AiTask;
 }
+
+export type AiTask = 'word' | 'read';
 
 export interface ChatResult {
   text: string;
