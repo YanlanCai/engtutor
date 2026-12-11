@@ -20,6 +20,10 @@ export interface ProviderDef {
   /** manual 類：開啟網址；`{q}` 會被替換為提示詞（服務支援時）。 */
   openUrl?: string
   note?: string
+  /** 取得金鑰的步驟（顯示在畫面上）。 */
+  steps?: string[]
+  /** 是否需要信用卡、資料使用等提醒。 */
+  cardNote?: string
 }
 
 export const PROVIDERS: ProviderDef[] = [
@@ -35,6 +39,13 @@ export const PROVIDERS: ProviderDef[] = [
     keyHint: 'AIza…',
     needsKey: true,
     note: '免費額度有每分鐘／每日次數限制；免費方案的資料可能被用於改進模型。',
+    steps: [
+      '開啟 aistudio.google.com/apikey，用 Google 帳號登入。',
+      '第一次進入會要求同意服務條款，勾選後繼續。',
+      '按「Create API key」。若要求選擇 Google Cloud 專案，選預設的或讓它自動建立即可。',
+      '複製產生的金鑰（開頭是 AIza），貼到下方「API 金鑰」欄。',
+    ],
+    cardNote: '不需信用卡。免費方案的輸入內容可能被 Google 用於改進模型，請勿貼機密資料。',
   },
   {
     id: 'groq',
@@ -47,6 +58,12 @@ export const PROVIDERS: ProviderDef[] = [
     keyHint: 'gsk_…',
     needsKey: true,
     note: '速度非常快，適合查單字。',
+    steps: [
+      '開啟 console.groq.com，用 Google、GitHub 或 Email 登入。',
+      '左側選單點「API Keys」，按「Create API Key」，名稱可填 EngTutor。',
+      '複製金鑰（開頭是 gsk_）。這把金鑰只會顯示一次，關掉視窗前先貼到 App。',
+    ],
+    cardNote: '不需信用卡。',
   },
   {
     id: 'openrouter',
@@ -59,6 +76,13 @@ export const PROVIDERS: ProviderDef[] = [
     keyHint: 'sk-or-…',
     needsKey: true,
     note: '一把金鑰可用多家模型；按「載入模型清單」挑選帶 :free 的模型。',
+    steps: [
+      '開啟 openrouter.ai，按右上角「Sign in」登入（可用 Google 或 GitHub）。',
+      '點右上角頭像 →「Keys」，按「Create Key」，名稱可填 EngTutor，額度上限可留空。',
+      '複製金鑰（開頭是 sk-or-），金鑰只會顯示一次。',
+      '回到 App 按「載入模型清單」，挑名稱結尾是 :free 的模型。',
+    ],
+    cardNote: '免費模型不需信用卡，但每日次數較少；帳號儲值少量點數後，免費模型的每日上限會提高（以官方公告為準）。',
   },
   {
     id: 'mistral',
@@ -69,6 +93,13 @@ export const PROVIDERS: ProviderDef[] = [
     defaultModel: 'mistral-small-latest',
     keyUrl: 'https://console.mistral.ai/api-keys',
     needsKey: true,
+    steps: [
+      '開啟 console.mistral.ai，註冊並登入。',
+      '第一次會要你選方案，選免費的「Experiment」方案（可能需要手機簡訊驗證）。',
+      '左側選單點「API Keys」，按「Create new key」。',
+      '複製金鑰貼到 App。新金鑰有時要等幾分鐘才生效。',
+    ],
+    cardNote: '免費方案不需信用卡；資料可能被用於改進模型。',
   },
   {
     id: 'cerebras',
@@ -78,7 +109,14 @@ export const PROVIDERS: ProviderDef[] = [
     baseUrl: 'https://api.cerebras.ai/v1',
     defaultModel: 'llama-3.3-70b',
     keyUrl: 'https://cloud.cerebras.ai',
+    keyHint: 'csk-…',
     needsKey: true,
+    steps: [
+      '開啟 cloud.cerebras.ai，用 Google、GitHub 或 Email 登入。',
+      '左側選單點「API Keys」，複製預設的金鑰，或按「Generate API Key」建立新的。',
+      '金鑰開頭是 csk-，貼到 App。',
+    ],
+    cardNote: '不需信用卡。',
   },
   {
     id: 'github',
@@ -87,9 +125,16 @@ export const PROVIDERS: ProviderDef[] = [
     pricing: '免費額度（GitHub 帳號）',
     baseUrl: 'https://models.github.ai/inference',
     defaultModel: 'openai/gpt-4.1-mini',
-    keyUrl: 'https://github.com/settings/tokens',
-    keyHint: 'GitHub Personal Access Token（需 models 權限）',
+    keyUrl: 'https://github.com/settings/personal-access-tokens/new',
+    keyHint: 'github_pat_…（Models 權限 Read-only）',
     needsKey: true,
+    steps: [
+      '登入 GitHub，開啟 github.com/settings/personal-access-tokens/new（Fine-grained token）。',
+      'Token name 填 EngTutor，Expiration 自選（例如 90 天）。',
+      '在「Permissions」→「Account permissions」找到「Models」，設成「Read-only」。其他權限都不用給。',
+      '按「Generate token」，複製金鑰（開頭是 github_pat_），只會顯示一次。',
+    ],
+    cardNote: '免費，只需要 GitHub 帳號。每日次數依模型而定，較大的模型次數較少。',
   },
   {
     id: 'ollama',
@@ -97,9 +142,17 @@ export const PROVIDERS: ProviderDef[] = [
     kind: 'openai-compat',
     pricing: '完全免費（在自己電腦執行）',
     baseUrl: 'http://localhost:11434/v1',
+    keyUrl: 'https://ollama.com/download',
     defaultModel: 'llama3.1',
     needsKey: false,
     note: '需先設定環境變數 OLLAMA_ORIGINS=* 允許瀏覽器呼叫；只能在同一台電腦使用。',
+    steps: [
+      '到 ollama.com 下載並安裝 Ollama。',
+      '開 PowerShell 執行：ollama pull llama3.1（下載模型，約 5 GB）。',
+      '允許瀏覽器呼叫：執行 setx OLLAMA_ORIGINS "*"，然後從系統匣結束 Ollama 再重新開啟。',
+      '不需要金鑰，在 App 按「載入模型清單」確認看得到模型即可。',
+    ],
+    cardNote: '完全免費，但只能在安裝 Ollama 的這台電腦使用，速度取決於你的顯示卡。',
   },
   // ── 付費 API ───────────────────────────
   {
@@ -112,6 +165,12 @@ export const PROVIDERS: ProviderDef[] = [
     keyHint: 'sk-ant-…',
     needsKey: true,
     note: 'Claude API（Console）與 claude.ai 訂閱是分開計費的。',
+    steps: [
+      '開啟 platform.claude.com 登入（這是 Claude API 的 Console，和 claude.ai 訂閱是分開的帳號系統）。',
+      '到「Billing」儲值（API 按用量付費）。',
+      '到「API Keys」按「Create Key」，複製金鑰（開頭是 sk-ant-）。',
+    ],
+    cardNote: '需付費，claude.ai 的 Pro／Max 訂閱不包含 API 用量。建議在 Console 設定每月花費上限。',
   },
   {
     id: 'openai',
@@ -123,6 +182,12 @@ export const PROVIDERS: ProviderDef[] = [
     keyUrl: 'https://platform.openai.com/api-keys',
     keyHint: 'sk-…',
     needsKey: true,
+    steps: [
+      '開啟 platform.openai.com 登入（和 ChatGPT 訂閱分開計費）。',
+      '到「Settings」→「Billing」儲值。',
+      '到「API keys」按「Create new secret key」，複製金鑰（開頭是 sk-）。',
+    ],
+    cardNote: '需付費，ChatGPT Plus 訂閱不包含 API 用量。建議設定用量上限。',
   },
   {
     id: 'custom',

@@ -3,7 +3,7 @@ import type { FormEvent } from 'react'
 import { listModels } from '../lib/ai/client'
 import { AUTO, inRotation, isApi, useAi } from '../lib/ai/context'
 import { PROVIDERS, providerById } from '../lib/ai/providers'
-import type { AiConnection } from '../lib/ai/providers'
+import type { AiConnection, ProviderDef } from '../lib/ai/providers'
 
 const GROUPS: { label: string; filter: (id: string) => boolean }[] = [
   { label: '免費額度 API', filter: (id) => ['gemini', 'groq', 'openrouter', 'mistral', 'cerebras', 'github', 'ollama'].includes(id) },
@@ -95,6 +95,7 @@ function Editor({ initial, onDone }: { initial: AiConnection; onDone(): void }) 
         </select>
       </label>
       {p.note && <p className="muted small">💡 {p.note}</p>}
+      {p.steps && <KeyGuide p={p} open={!c.apiKey} />}
 
       <label>
         顯示名稱
@@ -202,6 +203,63 @@ function Editor({ initial, onDone }: { initial: AiConnection; onDone(): void }) 
 
 function fmtTokens(n: number) {
   return n >= 1000 ? `${(n / 1000).toFixed(1)}k` : String(n)
+}
+
+/** 取得 API 金鑰的步驟說明。 */
+function KeyGuide({ p, open }: { p: ProviderDef; open?: boolean }) {
+  return (
+    <details className="key-guide" open={open}>
+      <summary>🔑 如何取得 {p.name} 的金鑰</summary>
+      <ol>
+        {p.steps!.map((s, i) => (
+          <li key={i}>{s}</li>
+        ))}
+      </ol>
+      {p.cardNote && <p className="muted small">ℹ️ {p.cardNote}</p>}
+      {p.keyUrl && (
+        <a className="btn small-btn" href={p.keyUrl} target="_blank" rel="noreferrer">
+          開啟申請頁面 ↗
+        </a>
+      )}
+    </details>
+  )
+}
+
+/** 各家免費金鑰總覽：點「用這家新增」直接開啟編輯區。 */
+function FreeKeyOverview({ onAdd }: { onAdd: (providerId: string) => void }) {
+  const free = PROVIDERS.filter((p) => p.kind !== 'manual' && p.steps && !p.pricing.includes('付費'))
+  return (
+    <section className="card">
+      <h2>🔑 免費 API 金鑰怎麼取得</h2>
+      <p className="muted small">
+        建議先申請 Groq 和 Gemini（各約 2 分鐘、不需信用卡）。拿到金鑰後按「用這家新增」，貼上金鑰、按「測試連線」再儲存。金鑰只存在這台裝置。
+      </p>
+      {free.map((p) => (
+        <details key={p.id} className="key-guide">
+          <summary>
+            <b>{p.name}</b> <span className="muted small">・{p.pricing}</span>
+          </summary>
+          {p.note && <p className="muted small">💡 {p.note}</p>}
+          <ol>
+            {p.steps!.map((s, i) => (
+              <li key={i}>{s}</li>
+            ))}
+          </ol>
+          {p.cardNote && <p className="muted small">ℹ️ {p.cardNote}</p>}
+          <div className="row wrap">
+            {p.keyUrl && (
+              <a className="btn" href={p.keyUrl} target="_blank" rel="noreferrer">
+                開啟申請頁面 ↗
+              </a>
+            )}
+            <button className="btn primary" onClick={() => onAdd(p.id)}>
+              ＋ 用這家新增
+            </button>
+          </div>
+        </details>
+      ))}
+    </section>
+  )
 }
 
 export default function AiAccounts() {
@@ -342,6 +400,13 @@ export default function AiAccounts() {
           )
         })}
       </ul>
+
+      <FreeKeyOverview
+        onAdd={(id) => {
+          setEditing(blank(id))
+          window.scrollTo({ top: 0, behavior: 'smooth' })
+        }}
+      />
 
       <section className="card small">
         <h2>說明</h2>
