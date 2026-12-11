@@ -48,17 +48,16 @@ npm run dev
 
 ## 3. 部署（讓手機隨時可用）
 
-PWA 必須用 HTTPS 才能安裝和離線使用，建議部署到免費的靜態主機：
+目前部署在 **GitHub Pages**：https://yanlancai.github.io/engtutor/
 
-**Vercel／Cloudflare Pages／Netlify**（任選一個）
-- Root directory：`app`
-- Build command：`npm run build`
-- Output directory：`dist`
-- 環境變數：`VITE_SUPABASE_URL`、`VITE_SUPABASE_KEY`
+- 推上 `main` 分支就會自動建置和部署（`.github/workflows/deploy.yml`），約 1–2 分鐘。進度可在 repo 的 **Actions** 分頁查看。
+- 沒有設定 Supabase 時是**本機模式**：每個人的資料都只存在自己的瀏覽器。
+- 要改成雲端模式（多人帳號、跨裝置同步）：
+  1. 到 repo 的 Settings → Secrets and variables → Actions → **Variables**，新增 `VITE_SUPABASE_URL` 和 `VITE_SUPABASE_KEY`。
+  2. 重新執行部署。
+  3. 在 Supabase 的 Authentication → URL Configuration，把 Site URL 設成上面的網址。
 
-網址用 `#/` 路由，所以不需要另外設定 rewrite。
-
-部署後，記得到 Supabase **Authentication → URL Configuration** 把 Site URL 改成你的網址，確認信裡的連結才會正確。
+也可以改部署到 Vercel 或 Cloudflare Pages：Root 填 `app`，Build 填 `npm run build`，Output 填 `dist`。
 
 ---
 

@@ -3,6 +3,8 @@ import { defineConfig } from 'vite'
 import { VitePWA } from 'vite-plugin-pwa'
 
 export default defineConfig({
+  // GitHub Pages 的網址在子路徑（/engtutor/），由部署流程帶入；本機開發用 /
+  base: process.env.BASE_PATH ?? '/',
   plugins: [
     react(),
     VitePWA({

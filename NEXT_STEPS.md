@@ -67,8 +67,8 @@ npm run dev
 - [ ] 所有人註冊完後，關閉 Allow new users to sign up，之後改用邀請
 
 ### 3. 部署與手機安裝
-- [ ] 部署到 Vercel 或 Cloudflare Pages（Root：`app`，Build：`npm run build`，Output：`dist`）
-- [ ] 設定環境變數，並把 Supabase 的 Site URL 改成正式網址
+- [x] 已部署到 GitHub Pages：https://yanlancai.github.io/engtutor/ （推上 main 自動部署；repo 已改為公開）
+- [ ] 要用雲端模式時，在 repo 的 Actions Variables 設定 `VITE_SUPABASE_URL`、`VITE_SUPABASE_KEY`，並把 Supabase 的 Site URL 改成上面的網址
 - [ ] iPhone（Safari）和 Android（Chrome）各裝一次 PWA，測試離線查看單字
 
 ### 4. 改善訂閱帳號的操作體驗（擇一評估）
